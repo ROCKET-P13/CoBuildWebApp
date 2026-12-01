@@ -1,7 +1,7 @@
 import axios, { AxiosError } from 'axios';
 
 interface APIClientConstructorParams {
-	getAccessToken: () => Promise<string>;
+	getAccessToken: () => Promise<string | undefined>;
 }
 
 interface RequestParams {
