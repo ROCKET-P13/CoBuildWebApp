@@ -3,7 +3,7 @@ import { User } from '@/types/User';
 import { APIClient } from './APIClient';
 
 interface UsersAPIConstructorParams {
-	getAccessToken?: () => Promise<string>;
+	getAccessToken: () => Promise<string>;
 	apiClient?: APIClient;
 }
 
