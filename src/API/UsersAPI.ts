@@ -13,7 +13,7 @@ export class UsersAPI {
 
 	constructor (params: UsersAPIConstructorParams) {
 		this.#apiClient = params.apiClient ?? new APIClient({
-			getAccessToken: params.getAccessToken!,
+			getAccessToken: params.getAccessToken,
 		});
 	}
 	async getCurrentUser (): Promise<User> {
