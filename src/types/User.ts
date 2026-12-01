@@ -1,9 +1,7 @@
 export interface User {
 	id: string;
-	authProvider: string;
-	authProviderId: string;
+	email: string;
 	firstName: string;
 	lastName: string;
-	email: string;
 	createdAt: string
 }

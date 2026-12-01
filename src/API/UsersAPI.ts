@@ -1,4 +1,4 @@
-import { User } from '@auth0/auth0-react';
+import { User } from '@/types/User';
 
 import { APIClient } from './APIClient';
 
