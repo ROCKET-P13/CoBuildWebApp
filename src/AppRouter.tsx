@@ -5,6 +5,7 @@ import { RequireAuth } from './Auth/RequireAuth';
 import { Routes } from './Common/routes';
 import { Dashboard } from './Components/Dashboard/Dashboard';
 import { DashboardDrawer } from './Components/Dashboard/DashboardDrawer';
+import { LoginPage } from './Components/Login/LoginPage';
 
 const rootRoute = createRootRoute({
 	component: () => (
@@ -20,6 +21,12 @@ const indexRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: '/',
 	component: () => <Navigate to={Routes.DASHBOARD}/>,
+});
+
+const loginRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: Routes.LOGIN,
+	component: LoginPage,
 });
 
 const protectedRoute = createRoute({
@@ -45,6 +52,7 @@ protectedRoute.addChildren([dashboardRoute]);
 
 const routeTree = rootRoute.addChildren([
 	indexRoute,
+	loginRoute,
 	protectedRoute,
 ]);
 
