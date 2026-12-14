@@ -1,7 +1,7 @@
 import axios, { AxiosError } from 'axios';
 
 interface APIClientConstructorParams {
-	getAccessToken: () => Promise<string | undefined>;
+	getAccessToken: () => Promise<string>;
 }
 
 interface RequestParams {
@@ -31,6 +31,7 @@ interface PatchParams {
 
 interface APIError {
 	status: number;
+	code?: string;
 	message: string;
 }
 
@@ -58,11 +59,12 @@ export class APIClient {
 
 			return response.data;
 		} catch (error) {
-			const axiosError = error as AxiosError<{ message?: string }>;
+			const axiosError = error as AxiosError<{ code?: string; message?: string }>;
 
 			if (axiosError.response) {
 				const apiError: APIError = {
 					status: axiosError.response.status,
+					code: axiosError.response.data.code,
 					message: axiosError.response.data?.message || 'API Error',
 				};
 				throw apiError;
