@@ -10,6 +10,7 @@ import {
 } from '@/Components/ui/Card';
 import { Input } from '@/Components/ui/Input';
 import { useCreateDeveloperProfileMutation } from '@/hooks/mutations/useCreateDeveloperProfileMutation';
+import { createDeveloperProfileStore } from '@/stores/createDeveloperProfileStore';
 import { CreateDeveloperProfileRequest } from '@/types/DeveloperProfile';
 
 interface FormValues {
@@ -21,112 +22,25 @@ interface FormValues {
 	timezone: string;
 }
 
-type FormErrors = Partial<Record<keyof FormValues, string>>;
-
 interface APIError {
 	status: number;
 	code?: string;
 	message: string;
 }
 
-const initialValues: FormValues = {
-	userName: '',
-	displayName: '',
-	bio: '',
-	avatarUrl: '',
-	availableHoursPerWeek: '',
-	timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-};
-
 export const CreateDeveloperProfileForm = () => {
 	const createDeveloperProfileMutation = useCreateDeveloperProfileMutation();
 
-	const [values, setValues] = useState<FormValues>(initialValues);
-	const [errors, setErrors] = useState<FormErrors>({});
+	const { developerProfile, updateData: updateCreateDeveloperProfileData, validate: validateModal, validationErrors } = createDeveloperProfileStore();
 	const [errorMessage, setErrorMessage] = useState('');
 
 	const handleChange = <K extends keyof FormValues>(
 		field: K,
 		value: FormValues[K]
 	) => {
-		setValues((currentValues) => ({
-			...currentValues,
-			[field]: value,
-		}));
-
-		setErrors((currentErrors) => ({
-			...currentErrors,
-			[field]: undefined,
-		}));
+		updateCreateDeveloperProfileData({ [field]: value });
 
 		setErrorMessage('');
-	};
-
-	const validate = (): boolean => {
-		const validationErrors: FormErrors = {};
-
-		const userName = values.userName.trim();
-		const displayName = values.displayName.trim();
-		const availableHours = values.availableHoursPerWeek;
-
-		if (!userName) {
-			validationErrors.userName = 'Username is required.';
-		} else if (userName.length < 3 || userName.length > 50) {
-			validationErrors.userName
-				= 'Username must be between 3 and 50 characters.';
-		} else if (!/^[a-zA-Z0-9_-]+$/.test(userName)) {
-			validationErrors.userName
-				= 'Username can only contain letters, numbers, underscores, and hyphens.';
-		}
-
-		if (!displayName) {
-			validationErrors.displayName = 'Display name is required.';
-		} else if (displayName.length > 100) {
-			validationErrors.displayName
-				= 'Display name cannot exceed 100 characters.';
-		}
-
-		if (values.bio.length > 2000) {
-			validationErrors.bio = 'Bio cannot exceed 2000 characters.';
-		}
-
-		if (values.avatarUrl.trim()) {
-			try {
-				const url = new URL(values.avatarUrl.trim());
-
-				if (!['http:', 'https:'].includes(url.protocol)) {
-					validationErrors.avatarUrl
-						= 'Avatar URL must use HTTP or HTTPS.';
-				}
-			} catch {
-				validationErrors.avatarUrl = 'Enter a valid avatar URL.';
-			}
-		}
-
-		if (availableHours !== '') {
-			const hours = Number(availableHours);
-
-			if (!Number.isInteger(hours) || hours < 0 || hours > 168) {
-				validationErrors.availableHoursPerWeek
-					= 'Available hours must be between 0 and 168.';
-			}
-		}
-
-		if (!values.timezone.trim()) {
-			validationErrors.timezone = 'Timezone is required.';
-		} else {
-			try {
-				new Intl.DateTimeFormat('en-US', {
-					timeZone: values.timezone,
-				});
-			} catch {
-				validationErrors.timezone = 'Enter a valid timezone.';
-			}
-		}
-
-		setErrors(validationErrors);
-
-		return Object.keys(validationErrors).length === 0;
 	};
 
 	const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -134,46 +48,27 @@ export const CreateDeveloperProfileForm = () => {
 
 		setErrorMessage('');
 
-		if (!validate()) {
+		if (!validateModal()) {
 			return;
 		}
 
 		const request: CreateDeveloperProfileRequest = {
-			userName: values.userName.trim(),
-			displayName: values.displayName.trim(),
-			bio: values.bio.trim() || null,
-			avatarUrl: values.avatarUrl.trim() || null,
+			userName: developerProfile.userName.trim(),
+			displayName: developerProfile.displayName.trim(),
+			bio: developerProfile.bio.trim() || null,
+			avatarUrl: developerProfile.avatarUrl.trim() || null,
 			availableHoursPerWeek:
-				values.availableHoursPerWeek === ''
+				developerProfile.availableHoursPerWeek === ''
 					? null
-					: Number(values.availableHoursPerWeek),
-			timezone: values.timezone.trim(),
+					: Number(developerProfile.availableHoursPerWeek),
+			timezone: developerProfile.timezone.trim(),
 		};
 
 		try {
 			await createDeveloperProfileMutation.mutateAsync(request);
 		} catch (error) {
 			const apiError = error as APIError;
-
-			switch (apiError.code) {
-				case 'username_already_taken':
-					setErrors((currentErrors) => ({
-						...currentErrors,
-						userName: 'This username is already taken.',
-					}));
-					break;
-
-				case 'developer_profile_already_exists':
-					setErrorMessage(
-						'You already have a developer profile.'
-					);
-					break;
-
-				default:
-					setErrorMessage(
-						apiError.message || 'Something went wrong while creating your profile.'
-					);
-			}
+			console.log({ apiError });
 		}
 	};
 
@@ -198,14 +93,14 @@ export const CreateDeveloperProfileForm = () => {
 							name="userName"
 							label="Username"
 							placeholder="e.g. leonardo_dev"
-							value={values.userName}
+							value={developerProfile.userName}
 							onChange={(event) =>
 								handleChange('userName', event.target.value)
 							}
 							required
 							minLength={3}
 							maxLength={50}
-							error={errors.userName}
+							error={validationErrors.userName}
 						/>
 
 						<p className="mt-2 text-xs text-muted-foreground">
@@ -219,13 +114,13 @@ export const CreateDeveloperProfileForm = () => {
 						name="displayName"
 						label="Display name"
 						placeholder="How should other developers know you?"
-						value={values.displayName}
+						value={developerProfile.displayName}
 						onChange={(event) =>
 							handleChange('displayName', event.target.value)
 						}
 						required
 						maxLength={100}
-						error={errors.displayName}
+						error={validationErrors.displayName}
 					/>
 
 					<div className="space-y-2">
@@ -239,26 +134,26 @@ export const CreateDeveloperProfileForm = () => {
 						<textarea
 							id="bio"
 							name="bio"
-							value={values.bio}
+							value={developerProfile.bio}
 							onChange={(event) =>
 								handleChange('bio', event.target.value)
 							}
 							placeholder="Tell other developers about your experience, interests, and what you enjoy building..."
 							maxLength={2000}
 							rows={5}
-							aria-invalid={!!errors.bio}
+							aria-invalid={!!validationErrors.bio}
 							// eslint-disable-next-line max-len
 							className={`flex w-full resize-y rounded-md border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-								errors.bio
+								validationErrors.bio
 									? 'border-destructive focus-visible:ring-destructive'
 									: 'border-input'
 							}`}
 						/>
 
 						<div className="flex items-center justify-between">
-							{errors.bio ? (
+							{validationErrors.bio ? (
 								<p className="text-xs text-destructive">
-									{errors.bio}
+									{validationErrors.bio}
 								</p>
 							) : (
 								<p className="text-xs text-muted-foreground">
@@ -267,7 +162,7 @@ export const CreateDeveloperProfileForm = () => {
 							)}
 
 							<span className="text-xs text-muted-foreground">
-								{values.bio.length}/2000
+								{developerProfile.bio.length}/2000
 							</span>
 						</div>
 					</div>
@@ -278,11 +173,11 @@ export const CreateDeveloperProfileForm = () => {
 						label="Avatar URL"
 						type="url"
 						placeholder="https://example.com/avatar.png"
-						value={values.avatarUrl}
+						value={developerProfile.avatarUrl}
 						onChange={(event) =>
 							handleChange('avatarUrl', event.target.value)
 						}
-						error={errors.avatarUrl}
+						error={validationErrors.avatarUrl}
 					/>
 
 					<Input
@@ -291,7 +186,7 @@ export const CreateDeveloperProfileForm = () => {
 						label="Available hours per week"
 						type="number"
 						placeholder="e.g. 10"
-						value={values.availableHoursPerWeek}
+						value={developerProfile.availableHoursPerWeek}
 						onChange={(event) =>
 							handleChange(
 								'availableHoursPerWeek',
@@ -300,7 +195,7 @@ export const CreateDeveloperProfileForm = () => {
 						}
 						min={0}
 						max={168}
-						error={errors.availableHoursPerWeek}
+						error={validationErrors.availableHoursPerWeek}
 					/>
 
 					<Input
@@ -308,12 +203,12 @@ export const CreateDeveloperProfileForm = () => {
 						name="timezone"
 						label="Timezone"
 						placeholder="e.g. America/New_York"
-						value={values.timezone}
+						value={developerProfile.timezone}
 						onChange={(event) =>
 							handleChange('timezone', event.target.value)
 						}
 						required
-						error={errors.timezone}
+						error={validationErrors.timezone}
 					/>
 
 					{errorMessage && (
