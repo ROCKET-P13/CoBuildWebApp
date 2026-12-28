@@ -1,8 +1,5 @@
-import { time } from 'node:console';
-
 import { Select } from '@ui/Select';
 import _ from 'lodash';
-import { Slash } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/Components/ui/Button';
@@ -78,7 +75,26 @@ export const CreateDeveloperProfileForm = () => {
 			await createDeveloperProfileMutation.mutateAsync(request);
 		} catch (error) {
 			const apiError = error as APIError;
-			console.log({ apiError });
+			switch (apiError.code) {
+				case 'username_already_taken':
+					setErrorMessage(
+						'That username is already taken. Please choose another.'
+					);
+					break;
+
+				case 'developer_profile_already_exists':
+					setErrorMessage(
+						'You already have a developer profile.'
+					);
+					break;
+
+				default:
+					setErrorMessage(
+						apiError.message
+				|| 'Something went wrong while creating your profile.'
+					);
+					break;
+			}
 		}
 	};
 
