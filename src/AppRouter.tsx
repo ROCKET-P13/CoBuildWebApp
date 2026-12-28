@@ -5,7 +5,11 @@ import { RequireAuth } from './Auth/RequireAuth';
 import { Routes } from './Common/routes';
 import { Dashboard } from './Components/Dashboard/Dashboard';
 import { DashboardDrawer } from './Components/Dashboard/DashboardDrawer';
+import { MyDeveloperProfile } from './Components/DeveloperProfiles/MyDeveloperProfile';
 import { LoginPage } from './Components/Login/LoginPage';
+import { MyProjectsPage } from './Components/Projects/MyProjectsPage';
+import { ProjectDetailsPage } from './Components/Projects/ProjectDetailsPage';
+import { ProjectsPage } from './Components/Projects/ProjectsPage';
 
 const rootRoute = createRootRoute({
 	component: () => (
@@ -47,7 +51,37 @@ const dashboardIndexRoute = createRoute({
 	component: Dashboard,
 });
 
-dashboardRoute.addChildren([dashboardIndexRoute]);
+const myDeveloperProfileRoute = createRoute({
+	getParentRoute: () => dashboardRoute,
+	path: 'profile',
+	component: MyDeveloperProfile,
+});
+
+const projectsRoute = createRoute({
+	getParentRoute: () => dashboardRoute,
+	path: 'projects',
+	component: ProjectsPage,
+});
+
+const myProjectsRoute = createRoute({
+	getParentRoute: () => dashboardRoute,
+	path: 'my-projects',
+	component: MyProjectsPage,
+});
+
+const projectDetailsRoute = createRoute({
+	getParentRoute: () => dashboardRoute,
+	path: 'projects/$projectId',
+	component: ProjectDetailsPage,
+});
+
+dashboardRoute.addChildren([
+	dashboardIndexRoute,
+	myDeveloperProfileRoute,
+	projectsRoute,
+	myProjectsRoute,
+	projectDetailsRoute,
+]);
 protectedRoute.addChildren([dashboardRoute]);
 
 const routeTree = rootRoute.addChildren([

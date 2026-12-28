@@ -1,7 +1,7 @@
 import { Outlet, useNavigate } from '@tanstack/react-router';
 import { Drawer } from '@ui/Drawer';
 import { NavigationItem } from '@ui/NavigationItem';
-import { LayoutDashboard, LucideIcon } from 'lucide-react';
+import { Compass, FolderKanban, LayoutDashboard, LucideIcon, UserRound } from 'lucide-react';
 
 import { Routes } from '@/Common/routes';
 import { dashboardStore } from '@/stores/dashboardStore';
@@ -19,6 +19,21 @@ const DrawerItems: DrawerItem[] = [
 		label: 'Dashboard',
 		icon: LayoutDashboard,
 		route: Routes.DASHBOARD,
+	},
+	{
+		label: 'Discover projects',
+		icon: Compass,
+		route: Routes.PROJECTS,
+	},
+	{
+		label: 'My projects',
+		icon: FolderKanban,
+		route: Routes.MY_PROJECTS,
+	},
+	{
+		label: 'Profile',
+		icon: UserRound,
+		route: Routes.PROFILE,
 	},
 ];
 
