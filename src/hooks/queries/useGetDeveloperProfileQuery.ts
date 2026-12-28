@@ -23,7 +23,7 @@ export const useGetDeveloperProfileQuery = () => {
 	);
 
 	return useQuery({
-		queryKey: ['developeProfiles', 'me'],
+		queryKey: ['developerProfiles', 'me'],
 		queryFn: () => developerProfilesAPI.getUserProfile(),
 		enabled: isAuthenticated && !isAuthLoading,
 		staleTime: 5 * 60 * 1000,
