@@ -1,3 +1,8 @@
+import { time } from 'node:console';
+
+import { Select } from '@ui/Select';
+import _ from 'lodash';
+import { Slash } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/Components/ui/Button';
@@ -27,6 +32,11 @@ interface APIError {
 	code?: string;
 	message: string;
 }
+
+const supportedTimezones: string[] = [
+	'UTC',
+	...Intl.supportedValuesOf('timeZone'),
+];
 
 export const CreateDeveloperProfileForm = () => {
 	const createDeveloperProfileMutation = useCreateDeveloperProfileMutation();
@@ -86,13 +96,11 @@ export const CreateDeveloperProfileForm = () => {
 
 			<CardContent>
 				<form onSubmit={handleSubmit} className="space-y-6">
-					{/* Username */}
 					<div>
 						<Input
 							id="userName"
 							name="userName"
 							label="Username"
-							placeholder="e.g. leonardo_dev"
 							value={developerProfile.userName}
 							onChange={(event) =>
 								handleChange('userName', event.target.value)
@@ -198,18 +206,28 @@ export const CreateDeveloperProfileForm = () => {
 						error={validationErrors.availableHoursPerWeek}
 					/>
 
-					<Input
-						id="timezone"
-						name="timezone"
-						label="Timezone"
-						placeholder="e.g. America/New_York"
+					<Select
 						value={developerProfile.timezone}
-						onChange={(event) =>
-							handleChange('timezone', event.target.value)
+						onChange={(value) =>
+							handleChange('timezone', value)
 						}
-						required
-						error={validationErrors.timezone}
-					/>
+					>
+						<Select.Trigger label='Timezone' placeholder='Select a timezone' required />
+						<Select.Content maxHeight={80}>
+							{
+								_.map(supportedTimezones, (timezone) => (
+									<Select.Item key={timezone} value={timezone}>
+										{timezone}
+									</Select.Item>
+								))
+							}
+						</Select.Content>
+						{validationErrors.timezone && (
+							<p className="mt-2 text-xs text-destructive">
+								{validationErrors.timezone}
+							</p>
+						)}
+					</Select>
 
 					{errorMessage && (
 						<div
