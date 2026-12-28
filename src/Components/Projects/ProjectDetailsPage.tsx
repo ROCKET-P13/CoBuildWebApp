@@ -36,7 +36,7 @@ export const ProjectDetailsPage = () => {
 
 	if (isPending) {
 		return (
-			<div className="mx-auto max-w-4xl space-y-6">
+			<div className="space-y-6">
 				<BackLink />
 				<div className="h-40 animate-pulse rounded-xl border border-border bg-muted/40" />
 				<div className="h-64 animate-pulse rounded-xl border border-border bg-muted/40" />
@@ -48,7 +48,7 @@ export const ProjectDetailsPage = () => {
 		const isNotFound = error.status === 404;
 
 		return (
-			<div className="mx-auto max-w-4xl space-y-6">
+			<div className="space-y-6">
 				<BackLink />
 
 				<Card className="mx-auto max-w-md">
@@ -80,11 +80,16 @@ export const ProjectDetailsPage = () => {
 	].filter((link) => !!link.url);
 
 	return (
-		<div className="mx-auto max-w-4xl space-y-6">
+		<div className="space-y-6">
 			<BackLink />
 
-			<div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-				<div className="min-w-0 space-y-3">
+			<div
+				className={
+					'flex flex-col gap-6 rounded-xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-6 '
+					+ 'sm:flex-row sm:items-start sm:justify-between sm:p-8'
+				}
+			>
+				<div className="min-w-0 max-w-3xl space-y-3">
 					<div className="flex flex-wrap items-center gap-2">
 						<ProjectStatusBadge status={project.status} />
 						{project.isRecruiting && <RecruitingBadge />}
@@ -118,17 +123,36 @@ export const ProjectDetailsPage = () => {
 				)}
 			</div>
 
-			<div className="grid gap-6 lg:grid-cols-3">
-				<div className="space-y-6 lg:col-span-2">
+			<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+				<div className="min-w-0 space-y-6">
 					<Card>
 						<CardHeader className="px-6">
 							<CardTitle>About this project</CardTitle>
 						</CardHeader>
 
 						<CardContent>
-							<p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-								{project.description || 'The owner hasn\'t added a detailed description yet.'}
-							</p>
+							{project.description && (
+								<p className="max-w-3xl whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+									{project.description}
+								</p>
+							)}
+
+							{!project.description && project.isOwner && (
+								<div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+									<p className="text-sm text-muted-foreground">
+										Tell collaborators what you&apos;re building, where it&apos;s at, and who you&apos;re looking for.
+									</p>
+
+									<Button variant="outline" size="sm" className="shrink-0" onClick={() => setIsEditOpen(true)}>
+										<Pencil className="mr-1 h-4 w-4" />
+										Add a description
+									</Button>
+								</div>
+							)}
+
+							{!project.description && !project.isOwner && (
+								<p className="text-sm italic text-muted-foreground">The owner hasn&apos;t added a detailed description yet.</p>
+							)}
 						</CardContent>
 					</Card>
 

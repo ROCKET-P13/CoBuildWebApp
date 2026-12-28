@@ -6,11 +6,6 @@ interface LogoMarkProps extends SVGProps<SVGSVGElement> {
 	size?: number;
 }
 
-/**
- * The "Overlap" mark: two blocks sharing one space.
- * Primary + brand accent come from theme tokens; the overlap uses currentColor,
- * so it follows the surrounding text color (ink in light mode, paper in dark).
- */
 export const LogoMark = ({ size = 28, className = '', ...props }: LogoMarkProps) => {
 	const clipId = useId();
 
@@ -36,12 +31,10 @@ export const LogoMark = ({ size = 28, className = '', ...props }: LogoMarkProps)
 };
 
 interface LogoProps {
-	/** Mark size in px; the wordmark scales with the text size set via `className`. */
 	markSize?: number;
 	className?: string;
 }
 
-/** Mark + "CoBuild" wordmark ("Co" light, "Build" heavy) in the display face. */
 export const Logo = ({ markSize = 28, className = '' }: LogoProps) => {
 	return (
 		<span

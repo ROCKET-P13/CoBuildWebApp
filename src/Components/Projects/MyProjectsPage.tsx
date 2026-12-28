@@ -20,7 +20,7 @@ export const MyProjectsPage = () => {
 	const goToNewProject = () => navigate({ to: Routes.NEW_PROJECT });
 
 	return (
-		<div className="mx-auto max-w-6xl space-y-8">
+		<div className="space-y-8">
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 				<div className="space-y-2">
 					<h1 className="text-2xl font-bold tracking-tight">My projects</h1>

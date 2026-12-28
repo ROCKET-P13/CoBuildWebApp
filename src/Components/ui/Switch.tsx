@@ -34,36 +34,42 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
 			onChange?.(!checked);
 		};
 
-		return (
-			<div className='space-y-4'>
-				<button
-					type="button"
-					ref={ref}
-					role="switch"
-					aria-checked={checked}
-					disabled={disabled}
-					onClick={toggle}
+		const switchButton = (
+			<button
+				type="button"
+				ref={ref}
+				role="switch"
+				aria-checked={checked}
+				disabled={disabled}
+				onClick={toggle}
+				className={
+					mergeTailwindClasses(
+						'relative inline-flex shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors focus:outline-none',
+						checked ? 'bg-primary' : 'bg-muted',
+						disabled ? 'opacity-50 cursor-not-allowed' : '',
+						className
+					)
+				}
+				{...props}
+			>
+				<span
 					className={
 						mergeTailwindClasses(
-							'relative inline-flex shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors focus:outline-none',
-							checked ? 'bg-primary' : 'bg-muted',
-							disabled ? 'opacity-50 cursor-not-allowed' : '',
-							className
+							'inline-block h-5 w-5 rounded-full bg-background shadow transform ring-0 transition-transform',
+							checked ? 'translate-x-5' : 'translate-x-0'
 						)
 					}
-					{...props}
-				>
-					<span
-						className={
-							mergeTailwindClasses(
-								'inline-block h-5 w-5 rounded-full bg-background shadow transform ring-0 transition-transform',
-								checked ? 'translate-x-5' : 'translate-x-0'
-							)
-						}
-					/>
-				</button>
-				<label className='ml-4'>{label}</label>
-			</div>
+				/>
+			</button>
+		);
+
+		if (!label) return switchButton;
+
+		return (
+			<label className="inline-flex cursor-pointer items-center gap-2 text-sm">
+				{switchButton}
+				{label}
+			</label>
 		);
 	}
 );
