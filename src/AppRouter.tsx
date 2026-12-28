@@ -7,6 +7,7 @@ import { Dashboard } from './Components/Dashboard/Dashboard';
 import { DashboardDrawer } from './Components/Dashboard/DashboardDrawer';
 import { MyDeveloperProfile } from './Components/DeveloperProfiles/MyDeveloperProfile';
 import { LoginPage } from './Components/Login/LoginPage';
+import { PublicProfilePage } from './Components/Profiles/PublicProfilePage';
 import { MyProjectsPage } from './Components/Projects/MyProjectsPage';
 import { ProjectDetailsPage } from './Components/Projects/ProjectDetailsPage';
 import { ProjectsPage } from './Components/Projects/ProjectsPage';
@@ -75,12 +76,19 @@ const projectDetailsRoute = createRoute({
 	component: ProjectDetailsPage,
 });
 
+const publicProfileRoute = createRoute({
+	getParentRoute: () => dashboardRoute,
+	path: 'profiles/$userName',
+	component: PublicProfilePage,
+});
+
 dashboardRoute.addChildren([
 	dashboardIndexRoute,
 	myDeveloperProfileRoute,
 	projectsRoute,
 	myProjectsRoute,
 	projectDetailsRoute,
+	publicProfileRoute,
 ]);
 protectedRoute.addChildren([dashboardRoute]);
 

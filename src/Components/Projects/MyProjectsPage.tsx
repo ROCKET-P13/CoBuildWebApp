@@ -1,37 +1,25 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Button } from '@ui/Button';
-import { FolderKanban, Plus } from 'lucide-react';
+import { Tab, TabPanel, Tabs } from '@ui/Tabs';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import { Routes } from '@/Common/routes';
-import { useGetMyProjectsQuery } from '@/hooks/queries/useGetMyProjectsQuery';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { ProjectStatus } from '@/types/Project';
 
+import { JoinedProjectsTab } from './JoinedProjectsTab';
+import { MyApplicationsTab } from './MyApplicationsTab';
+import { OwnedProjectsTab } from './OwnedProjectsTab';
 import { ProjectFormDialog } from './ProjectFormDialog';
-import { ProjectGrid, ProjectsEmptyState } from './ProjectGrid';
-import { ProjectsToolbar } from './ProjectsToolbar';
 
-const PAGE_SIZE = 12;
+const MyProjectsTabs = Object.freeze({
+	OWNED: 'owned',
+	JOINED: 'joined',
+	REQUESTS: 'requests',
+});
 
 export const MyProjectsPage = () => {
 	const navigate = useNavigate();
-
-	const [search, setSearch] = useState('');
-	const [status, setStatus] = useState<ProjectStatus | undefined>();
-	const [page, setPage] = useState(1);
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
-
-	const debouncedSearch = useDebouncedValue(search);
-
-	const projectsQuery = useGetMyProjectsQuery({
-		search: debouncedSearch,
-		status,
-		page,
-		pageSize: PAGE_SIZE,
-	});
-
-	const hasFilters = !!debouncedSearch.trim() || !!status;
 
 	return (
 		<div className="mx-auto max-w-6xl space-y-8">
@@ -40,7 +28,7 @@ export const MyProjectsPage = () => {
 					<h1 className="text-2xl font-bold tracking-tight">My projects</h1>
 
 					<p className="text-muted-foreground">
-						Projects you&apos;ve started on CoBuild.
+						Projects you&apos;ve started, teams you&apos;re on, and requests you&apos;ve sent.
 					</p>
 				</div>
 
@@ -50,47 +38,25 @@ export const MyProjectsPage = () => {
 				</Button>
 			</div>
 
-			<ProjectsToolbar
-				search={search}
-				onSearchChange={(value) => {
-					setSearch(value);
-					setPage(1);
-				}}
-				status={status}
-				onStatusChange={(value) => {
-					setStatus(value);
-					setPage(1);
-				}}
-			/>
+			<Tabs defaultValue={MyProjectsTabs.OWNED}>
+				<div className="flex gap-2 overflow-x-auto border-b border-border">
+					<Tab value={MyProjectsTabs.OWNED}>Owned</Tab>
+					<Tab value={MyProjectsTabs.JOINED}>Joined</Tab>
+					<Tab value={MyProjectsTabs.REQUESTS}>Requests</Tab>
+				</div>
 
-			<ProjectGrid
-				data={projectsQuery.data}
-				isPending={projectsQuery.isPending}
-				isFetching={projectsQuery.isFetching}
-				isError={projectsQuery.isError}
-				error={projectsQuery.error}
-				refetch={projectsQuery.refetch}
-				onPageChange={setPage}
-				emptyState={
-					<ProjectsEmptyState
-						icon={<FolderKanban className="h-6 w-6" />}
-						title={hasFilters ? 'No matching projects' : 'You haven\'t started a project yet'}
-						description={
-							hasFilters
-								? 'Try a different search or clear your filters.'
-								: 'Share an idea, set its stage, and let collaborators find you.'
-						}
-						action={
-							!hasFilters && (
-								<Button onClick={() => setIsCreateOpen(true)}>
-									<Plus className="mr-1 h-4 w-4" />
-									Start your first project
-								</Button>
-							)
-						}
-					/>
-				}
-			/>
+				<TabPanel value={MyProjectsTabs.OWNED} className="mt-6">
+					<OwnedProjectsTab onCreate={() => setIsCreateOpen(true)} />
+				</TabPanel>
+
+				<TabPanel value={MyProjectsTabs.JOINED} className="mt-6">
+					<JoinedProjectsTab />
+				</TabPanel>
+
+				<TabPanel value={MyProjectsTabs.REQUESTS} className="mt-6">
+					<MyApplicationsTab />
+				</TabPanel>
+			</Tabs>
 
 			<ProjectFormDialog
 				open={isCreateOpen}

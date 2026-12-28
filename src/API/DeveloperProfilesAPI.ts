@@ -21,6 +21,12 @@ export class DeveloperProfilesAPI {
 		}) as DeveloperProfile;
 	}
 
+	async getByUserName (userName: string): Promise<DeveloperProfile> {
+		return await this.#apiClient.get({
+			url: `${this.#url}/${encodeURIComponent(userName)}`,
+		}) as DeveloperProfile;
+	}
+
 	async create (request: CreateDeveloperProfileRequest): Promise<DeveloperProfile> {
 		return await this.#apiClient.post({
 			url: this.#url,

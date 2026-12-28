@@ -52,6 +52,7 @@ export interface ListProjectsParams {
 	search?: string;
 	status?: ProjectStatus;
 	isRecruiting?: boolean;
+	ownerUserId?: string;
 	page?: number;
 	pageSize?: number;
 }

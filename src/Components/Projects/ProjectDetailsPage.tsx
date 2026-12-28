@@ -1,17 +1,19 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { Button } from '@ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/Card';
-import dayjs from 'dayjs';
-import { ArrowLeft, CalendarDays, ExternalLink, GitBranch, Globe, Pencil, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, GitBranch, Globe, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Routes } from '@/Common/routes';
 import { useGetProjectQuery } from '@/hooks/queries/useGetProjectQuery';
 
 import { DeleteProjectDialog } from './DeleteProjectDialog';
+import { JoinProjectCard } from './JoinProjectCard';
+import { ProjectApplicationsPanel } from './ProjectApplicationsPanel';
 import { ProjectFormDialog } from './ProjectFormDialog';
 import { ProjectOwner } from './ProjectOwner';
 import { ProjectStatusBadge, RecruitingBadge } from './ProjectStatusBadge';
+import { ProjectTeamCard } from './ProjectTeamCard';
 
 const BackLink = () => (
 	<Link
@@ -91,6 +93,10 @@ export const ProjectDetailsPage = () => {
 					<h1 className="text-3xl font-bold tracking-tight break-words">{project.name}</h1>
 
 					<p className="text-lg text-muted-foreground">{project.summary}</p>
+
+					<div className="pt-1">
+						<ProjectOwner owner={project.owner} linkToProfile />
+					</div>
 				</div>
 
 				{project.isOwner && (
@@ -113,37 +119,26 @@ export const ProjectDetailsPage = () => {
 			</div>
 
 			<div className="grid gap-6 lg:grid-cols-3">
-				<Card className="lg:col-span-2">
-					<CardHeader className="px-6">
-						<CardTitle>About this project</CardTitle>
-					</CardHeader>
-
-					<CardContent>
-						<p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-							{project.description || 'The owner hasn\'t added a detailed description yet.'}
-						</p>
-					</CardContent>
-				</Card>
-
-				<div className="space-y-6">
+				<div className="space-y-6 lg:col-span-2">
 					<Card>
 						<CardHeader className="px-6">
-							<CardTitle className="text-base">Started by</CardTitle>
+							<CardTitle>About this project</CardTitle>
 						</CardHeader>
 
-						<CardContent className="space-y-4">
-							<ProjectOwner owner={project.owner} size="md" />
-
-							<div className="flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
-								<CalendarDays className="h-4 w-4" />
-								<span>
-									Created {dayjs(project.createdAt).format('MMM D, YYYY')}
-									{project.updatedAt !== project.createdAt
-										&& ` · Updated ${dayjs(project.updatedAt).format('MMM D, YYYY')}`}
-								</span>
-							</div>
+						<CardContent>
+							<p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+								{project.description || 'The owner hasn\'t added a detailed description yet.'}
+							</p>
 						</CardContent>
 					</Card>
+
+					{project.isOwner && <ProjectApplicationsPanel project={project} />}
+				</div>
+
+				<div className="space-y-6">
+					{!project.isOwner && <JoinProjectCard project={project} />}
+
+					<ProjectTeamCard project={project} />
 
 					{links.length > 0 && (
 						<Card>

@@ -22,6 +22,10 @@ const toQueryString = (params: ListProjectsParams): string => {
 		searchParams.set('isRecruiting', String(params.isRecruiting));
 	}
 
+	if (params.ownerUserId) {
+		searchParams.set('ownerUserId', params.ownerUserId);
+	}
+
 	if (params.page) {
 		searchParams.set('page', String(params.page));
 	}
@@ -52,6 +56,12 @@ export class ProjectsAPI {
 	async listMine (params: ListProjectsParams = {}): Promise<PagedProjects> {
 		return await this.#apiClient.get({
 			url: `${this.#url}/me${toQueryString(params)}`,
+		}) as PagedProjects;
+	}
+
+	async listJoined (params: Pick<ListProjectsParams, 'page' | 'pageSize'> = {}): Promise<PagedProjects> {
+		return await this.#apiClient.get({
+			url: `${this.#url}/joined${toQueryString(params)}`,
 		}) as PagedProjects;
 	}
 

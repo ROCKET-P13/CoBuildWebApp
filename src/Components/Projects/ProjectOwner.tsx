@@ -1,30 +1,21 @@
-import { Avatar } from '@ui/Avatar';
-
 import { ProjectOwner as ProjectOwnerType } from '@/types/Project';
+
+import { UserSummary } from '../Profiles/UserSummary';
 
 interface ProjectOwnerProps {
 	owner: ProjectOwnerType;
 	size?: 'sm' | 'md';
+	linkToProfile?: boolean;
 }
 
-export const ProjectOwner = ({ owner, size = 'sm' }: ProjectOwnerProps) => {
-	const displayName = owner.displayName ?? 'Unknown builder';
-
+export const ProjectOwner = ({ owner, size = 'sm', linkToProfile = false }: ProjectOwnerProps) => {
 	return (
-		<div className="flex min-w-0 items-center gap-2">
-			<Avatar
-				src={owner.avatarUrl ?? undefined}
-				name={displayName}
-				size={size}
-			/>
-
-			<div className="min-w-0">
-				<p className="truncate text-sm font-medium">{displayName}</p>
-
-				{owner.userName && (
-					<p className="truncate text-xs text-muted-foreground">@{owner.userName}</p>
-				)}
-			</div>
-		</div>
+		<UserSummary
+			userName={owner.userName}
+			displayName={owner.displayName}
+			avatarUrl={owner.avatarUrl}
+			size={size}
+			linkToProfile={linkToProfile}
+		/>
 	);
 };
