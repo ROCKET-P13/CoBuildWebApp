@@ -1,3 +1,4 @@
+import { Logo } from '@ui/Logo';
 import { Loader2 } from 'lucide-react';
 import { ReactNode } from 'react';
 
@@ -13,7 +14,7 @@ export const AuthStatusScreen = ({ message, title, children }: AuthStatusScreenP
 	return (
 		<div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
 			<div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-				<span className="text-2xl font-semibold tracking-tight">CoBuild</span>
+				<Logo markSize={32} className="text-2xl" />
 
 				{title && <h1 className="text-lg font-semibold">{title}</h1>}
 

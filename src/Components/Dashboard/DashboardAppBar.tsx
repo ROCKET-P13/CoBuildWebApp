@@ -1,5 +1,6 @@
 import { AppBar, AppBarLeft, AppBarRight, AppBarTitle } from '@ui/AppBar';
 import { Icon } from '@ui/Icon';
+import { Logo } from '@ui/Logo';
 import { ThemeToggle } from '@ui/ThemeToggle';
 import { MenuIcon } from 'lucide-react';
 
@@ -23,7 +24,7 @@ export const DashboardAppBar = () => {
 				</button>
 
 				<AppBarTitle>
-					CoBuild
+					<Logo markSize={24} className="text-lg" />
 				</AppBarTitle>
 			</AppBarLeft>
 
