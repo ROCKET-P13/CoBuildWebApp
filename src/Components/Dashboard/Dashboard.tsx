@@ -5,6 +5,7 @@ import { useGetDeveloperProfileQuery } from '@/hooks/queries/useGetDeveloperProf
 import { useGetUserQuery } from '@/hooks/queries/useGetUserQuery';
 
 import { CreateDeveloperProfileForm } from '../DeveloperProfiles/CreateDeveloperProfileForm';
+import { DeveloperProfileCard } from '../DeveloperProfiles/DeveloperProfileCard';
 
 export const Dashboard = () => {
 	const { data: user } = useGetUserQuery();
@@ -72,7 +73,6 @@ export const Dashboard = () => {
 			</div>
 		);
 	}
-
 	return (
 		<div className="space-y-6">
 			<div className="space-y-2">
@@ -85,57 +85,11 @@ export const Dashboard = () => {
 				</p>
 			</div>
 
-			<Card>
-				<CardHeader className="px-6">
-					<CardTitle>Your developer profile</CardTitle>
-
-					<CardDescription>
-						Manage how other developers see you on CoBuild.
-					</CardDescription>
-				</CardHeader>
-
-				<CardContent className="space-y-4">
-					<div>
-						<p className="text-sm font-medium">
-							{developerProfile.displayName}
-						</p>
-
-						<p className="text-sm text-muted-foreground">
-							@{developerProfile.userName}
-						</p>
-					</div>
-
-					{developerProfile.bio && (
-						<p className="text-sm">
-							{developerProfile.bio}
-						</p>
-					)}
-
-					<div className="grid gap-4 sm:grid-cols-2">
-						<div>
-							<p className="text-xs text-muted-foreground">
-								Availability
-							</p>
-
-							<p className="text-sm font-medium">
-								{developerProfile.availableHoursPerWeek !== null
-									? `${developerProfile.availableHoursPerWeek} hours per week`
-									: 'Not specified'}
-							</p>
-						</div>
-
-						<div>
-							<p className="text-xs text-muted-foreground">
-								Timezone
-							</p>
-
-							<p className="text-sm font-medium">
-								{developerProfile.timezone}
-							</p>
-						</div>
-					</div>
-				</CardContent>
-			</Card>
+			<div className="grid gap-6 lg:grid-cols-2">
+				<DeveloperProfileCard
+					developerProfile={developerProfile}
+				/>
+			</div>
 		</div>
 	);
 };

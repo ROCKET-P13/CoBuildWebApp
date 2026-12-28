@@ -1,6 +1,3 @@
-import { time } from 'node:console';
-import { availableMemory } from 'node:process';
-
 import _ from 'lodash';
 import { create } from 'zustand';
 
@@ -115,8 +112,6 @@ export const createDeveloperProfileStore = create<CreateDeveloperProfileStore>((
 				validationErrors.timezone = 'Enter a valid timezone.';
 			}
 		}
-
-		console.log({ validationErrors });
 
 		set({ validationErrors });
 
