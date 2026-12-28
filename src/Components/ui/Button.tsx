@@ -78,6 +78,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 		return (
 			<button
 				ref={ref}
+				disabled={disabled}
 				className={
 					mergeTailwindClasses(
 						baseStyles,

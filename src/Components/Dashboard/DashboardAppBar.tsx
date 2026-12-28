@@ -5,6 +5,8 @@ import { MenuIcon } from 'lucide-react';
 
 import { dashboardStore } from '@/stores/dashboardStore';
 
+import { UserMenu } from './UserMenu';
+
 export const DashboardAppBar = () => {
 	const toggleDrawer = dashboardStore((state) => state.toggleDrawer);
 
@@ -12,8 +14,10 @@ export const DashboardAppBar = () => {
 		<AppBar>
 			<AppBarLeft>
 				<button
+					type="button"
 					onClick={() => toggleDrawer(true)}
-					className="p-2 rounded-md hover:bg-accent"
+					aria-label="Open navigation"
+					className="p-2 rounded-md hover:bg-accent cursor-pointer"
 				>
 					<Icon as={MenuIcon} />
 				</button>
@@ -23,8 +27,9 @@ export const DashboardAppBar = () => {
 				</AppBarTitle>
 			</AppBarLeft>
 
-			<AppBarRight>
+			<AppBarRight className="gap-3">
 				<ThemeToggle />
+				<UserMenu />
 			</AppBarRight>
 		</AppBar>
 	);

@@ -1,16 +1,20 @@
 import { useAuth0 } from '@auth0/auth0-react';
 import { Navigate, Outlet } from '@tanstack/react-router';
+import { Button } from '@ui/Button';
+import { RefreshCw } from 'lucide-react';
 
 import { Routes } from '@/Common/routes';
 import { useGetUserQuery } from '@/hooks/queries/useGetUserQuery';
 
-export const RequireAuth = () => {
-	const { isAuthenticated, isLoading: isAuthLoading } = useAuth0();
+import { AuthStatusScreen } from './AuthStatusScreen';
 
-	const { isPending, isError, error, refetch } = useGetUserQuery();
+export const RequireAuth = () => {
+	const { isAuthenticated, isLoading: isAuthLoading, logout } = useAuth0();
+
+	const { isPending, isError, error, refetch, isRefetching } = useGetUserQuery();
 
 	if (isAuthLoading) {
-		return <div>Loading authentication</div>;
+		return <AuthStatusScreen message="Signing you in..." />;
 	}
 
 	if (!isAuthenticated) {
@@ -18,18 +22,26 @@ export const RequireAuth = () => {
 	}
 
 	if (isPending) {
-		return <div>Loading your account...</div>;
+		return <AuthStatusScreen message="Loading your account..." />;
 	}
 
 	if (isError) {
 		return (
-			<div>
-				<p>Unable to initialize your account.</p>
-				<p>{error.message}</p>
-				<button onClick={() => refetch()}>
-                    Try again
-				</button>
-			</div>
+			<AuthStatusScreen
+				title="Unable to set up your account"
+				message={error.message || 'Something went wrong while loading your account.'}
+			>
+				<div className="flex w-full flex-col gap-2 pt-2">
+					<Button onClick={() => refetch()} disabled={isRefetching}>
+						<RefreshCw className="mr-1 h-4 w-4" />
+						{isRefetching ? 'Retrying...' : 'Try again'}
+					</Button>
+
+					<Button variant="ghost" onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}>
+						Log out
+					</Button>
+				</div>
+			</AuthStatusScreen>
 		);
 	}
 

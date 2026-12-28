@@ -2,14 +2,12 @@ import { useNavigate } from '@tanstack/react-router';
 import { Button } from '@ui/Button';
 import { Tab, TabPanel, Tabs } from '@ui/Tabs';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
 
 import { Routes } from '@/Common/routes';
 
 import { JoinedProjectsTab } from './JoinedProjectsTab';
 import { MyApplicationsTab } from './MyApplicationsTab';
 import { OwnedProjectsTab } from './OwnedProjectsTab';
-import { ProjectFormDialog } from './ProjectFormDialog';
 
 const MyProjectsTabs = Object.freeze({
 	OWNED: 'owned',
@@ -19,7 +17,7 @@ const MyProjectsTabs = Object.freeze({
 
 export const MyProjectsPage = () => {
 	const navigate = useNavigate();
-	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const goToNewProject = () => navigate({ to: Routes.NEW_PROJECT });
 
 	return (
 		<div className="mx-auto max-w-6xl space-y-8">
@@ -32,7 +30,7 @@ export const MyProjectsPage = () => {
 					</p>
 				</div>
 
-				<Button onClick={() => setIsCreateOpen(true)}>
+				<Button onClick={goToNewProject}>
 					<Plus className="mr-1 h-4 w-4" />
 					New project
 				</Button>
@@ -46,7 +44,7 @@ export const MyProjectsPage = () => {
 				</div>
 
 				<TabPanel value={MyProjectsTabs.OWNED} className="mt-6">
-					<OwnedProjectsTab onCreate={() => setIsCreateOpen(true)} />
+					<OwnedProjectsTab onCreate={goToNewProject} />
 				</TabPanel>
 
 				<TabPanel value={MyProjectsTabs.JOINED} className="mt-6">
@@ -57,15 +55,6 @@ export const MyProjectsPage = () => {
 					<MyApplicationsTab />
 				</TabPanel>
 			</Tabs>
-
-			<ProjectFormDialog
-				open={isCreateOpen}
-				onClose={() => setIsCreateOpen(false)}
-				onSaved={(project) => navigate({
-					to: Routes.PROJECT_DETAILS,
-					params: { projectId: project.id },
-				})}
-			/>
 		</div>
 	);
 };

@@ -8,7 +8,6 @@ import { useGetProjectsQuery } from '@/hooks/queries/useGetProjectsQuery';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { ProjectStatus } from '@/types/Project';
 
-import { ProjectFormDialog } from './ProjectFormDialog';
 import { ProjectGrid, ProjectsEmptyState } from './ProjectGrid';
 import { ProjectsToolbar } from './ProjectsToolbar';
 
@@ -16,12 +15,12 @@ const PAGE_SIZE = 12;
 
 export const ProjectsPage = () => {
 	const navigate = useNavigate();
+	const goToNewProject = () => navigate({ to: Routes.NEW_PROJECT });
 
 	const [search, setSearch] = useState('');
 	const [status, setStatus] = useState<ProjectStatus | undefined>();
 	const [recruitingOnly, setRecruitingOnly] = useState(false);
 	const [page, setPage] = useState(1);
-	const [isCreateOpen, setIsCreateOpen] = useState(false);
 
 	const debouncedSearch = useDebouncedValue(search);
 
@@ -46,7 +45,7 @@ export const ProjectsPage = () => {
 					</p>
 				</div>
 
-				<Button onClick={() => setIsCreateOpen(true)}>
+				<Button onClick={goToNewProject}>
 					<Plus className="mr-1 h-4 w-4" />
 					New project
 				</Button>
@@ -89,7 +88,7 @@ export const ProjectsPage = () => {
 						}
 						action={
 							!hasFilters && (
-								<Button onClick={() => setIsCreateOpen(true)}>
+								<Button onClick={goToNewProject}>
 									<Plus className="mr-1 h-4 w-4" />
 									Start a project
 								</Button>
@@ -97,15 +96,6 @@ export const ProjectsPage = () => {
 						}
 					/>
 				}
-			/>
-
-			<ProjectFormDialog
-				open={isCreateOpen}
-				onClose={() => setIsCreateOpen(false)}
-				onSaved={(project) => navigate({
-					to: Routes.PROJECT_DETAILS,
-					params: { projectId: project.id },
-				})}
 			/>
 		</div>
 	);

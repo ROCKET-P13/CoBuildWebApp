@@ -58,7 +58,7 @@ export const Drawer = (
 				onClick={onClose}
 				className={
 					mergeTailwindClasses(
-						'fixed inset-0 z-40 bg-background80 backdrop-blur-sm transition-transform duration-300 ease-in-out',
+						'fixed inset-0 z-40 bg-background/80 backdrop-blur-sm transition-opacity duration-300 ease-in-out',
 						open ? 'opacity-100' : 'pointer-events-none opacity-0 overflow-hidden'
 					)
 				}

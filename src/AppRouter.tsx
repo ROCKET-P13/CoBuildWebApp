@@ -9,6 +9,7 @@ import { MyDeveloperProfile } from './Components/DeveloperProfiles/MyDeveloperPr
 import { LoginPage } from './Components/Login/LoginPage';
 import { PublicProfilePage } from './Components/Profiles/PublicProfilePage';
 import { MyProjectsPage } from './Components/Projects/MyProjectsPage';
+import { NewProjectPage } from './Components/Projects/NewProjectPage';
 import { ProjectDetailsPage } from './Components/Projects/ProjectDetailsPage';
 import { ProjectsPage } from './Components/Projects/ProjectsPage';
 
@@ -70,6 +71,12 @@ const myProjectsRoute = createRoute({
 	component: MyProjectsPage,
 });
 
+const newProjectRoute = createRoute({
+	getParentRoute: () => dashboardRoute,
+	path: 'projects/new',
+	component: NewProjectPage,
+});
+
 const projectDetailsRoute = createRoute({
 	getParentRoute: () => dashboardRoute,
 	path: 'projects/$projectId',
@@ -87,6 +94,7 @@ dashboardRoute.addChildren([
 	myDeveloperProfileRoute,
 	projectsRoute,
 	myProjectsRoute,
+	newProjectRoute,
 	projectDetailsRoute,
 	publicProfileRoute,
 ]);

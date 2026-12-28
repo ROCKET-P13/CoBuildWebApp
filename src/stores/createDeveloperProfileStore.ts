@@ -45,7 +45,7 @@ export const createDeveloperProfileStore = create<CreateDeveloperProfileStore>((
 				...state.developerProfile,
 				...data,
 			},
-			validationErrors: {},
+			validationErrors: _.omit(state.validationErrors, _.keys(data)),
 		}));
 	},
 	validate: () => {
@@ -96,7 +96,7 @@ export const createDeveloperProfileStore = create<CreateDeveloperProfileStore>((
 		if (developerProfile.availableHoursPerWeek !== '') {
 			const hours = parseInt(developerProfile.availableHoursPerWeek);
 
-			if (_.isNaN(hours) || hours > 168) {
+			if (_.isNaN(hours) || hours < 0 || hours > 168) {
 				validationErrors.availableHoursPerWeek = 'Available hours must be between 0 and 168.';
 			}
 		}
